@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="text-warning">
+    <i class="bi bi-speedometer2"></i> Admin Dashboard
+  </h2>
+  <a href="{{ url_for('logout') }}" class="btn btn-outline-danger">
+    <i class="bi bi-box-arrow-right"></i> Logout
+  </a>
+</div>
+
+<!-- Key Statistics Summary -->
+<div class="row mb-4 g-3">
+  <div class="col-md-3">
+    <div class="card bg-dark border-secondary h-100 border-2">
+      <div class="card-body text-center">
+        <i class="bi bi-file-earmark-text fs-1 text-info"></i>
+        <h3 class="mt-3 text-light">{{ stats.total }}</h3>
+        <p class="text-secondary mb-0"><strong>Total Scans</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card bg-dark border-secondary h-100 border-2">
+      <div class="card-body text-center">
+        <i class="bi bi-check-circle fs-1 text-success"></i>
+        <h3 class="mt-3 text-light">{{ stats.safe }}</h3>
+        <p class="text-success mb-0"><strong>Safe Files</strong></p>
+        <small class="text-secondary">({{ stats.safe_percent }}%)</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card bg-dark border-secondary h-100 border-2">
+      <div class="card-body text-center">
+        <i class="bi bi-exclamation-triangle fs-1 text-warning"></i>
+        <h3 class="mt-3 text-light">{{ stats.warning }}</h3>
+        <p class="text-warning mb-0"><strong>Warnings</strong></p>
+        <small class="text-secondary">({{ stats.warning_percent }}%)</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card bg-dark border-secondary h-100 border-2">
+      <div class="card-body text-center">
+        <i class="bi bi-x-circle fs-1 text-danger"></i>
+        <h3 class="mt-3 text-light">{{ stats.blocked }}</h3>
+        <p class="text-danger mb-0"><strong>Blocked</strong></p>
+        <small class="text-secondary">({{ stats.blocked_percent }}%)</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Status Distribution Progress Bars -->
+<div class="card bg-dark border-secondary mb-4">
+  <div class="card-body">
+    <h5 class="text-warning mb-4"><i class="bi bi-bar-chart-fill"></i> File Status Distribution</h5>
+
+    {% if stats.total > 0 %}
+      <div class="mb-3">
+        <div class="d-flex justify-content-between mb-2">
+          <strong class="text-success">Safe Files</strong>
+          <span class="text-success">{{ stats.safe }} / {{ stats.total }} ({{ stats.safe_percent }}%)</span>
+        </div>
+        <div class="progress" style="height: 25px; background-color: #1f2937;">
+          <div class="progress-bar bg-success" role="progressbar" style="width: {{ stats.safe_percent }}%">
+            {% if stats.safe_percent > 5 %}<span class="text-white fw-bold">{{ stats.safe_percent }}%</span>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <div class="d-flex justify-content-between mb-2">
+          <strong class="text-warning">Warning Files</strong>
+          <span class="text-warning">{{ stats.warning }} / {{ stats.total }} ({{ stats.warning_percent }}%)</span>
+        </div>
+        <div class="progress" style="height: 25px; background-color: #1f2937;">
+          <div class="progress-bar bg-warning" role="progressbar" style="width: {{ stats.warning_percent }}%">
+            {% if stats.warning_percent > 5 %}<span class="text-dark fw-bold">{{ stats.warning_percent }}%</span>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <div class="d-flex justify-content-between mb-2">
+          <strong class="text-danger">Blocked Files</strong>
+          <span class="text-danger">{{ stats.blocked }} / {{ stats.total }} ({{ stats.blocked_percent }}%)</span>
+        </div>
+        <div class="progress" style="height: 25px; background-color: #1f2937;">
+          <div class="progress-bar bg-danger" role="progressbar" style="width: {{ stats.blocked_percent }}%">
+            {% if stats.blocked_percent > 5 %}<span class="text-white fw-bold">{{ stats.blocked_percent }}%</span>{% endif %}
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <p class="text-secondary text-center py-3">No data available. Upload files to see statistics.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- File Type Analytics -->
+<div class="row mb-4">
+  <div class="col-md-6">
+    <div class="card bg-dark border-secondary">
+      <div class="card-body">
+        <h5 class="text-warning mb-3"><i class="bi bi-file-type"></i> Most Common File Type</h5>
+        {% if stats.most_common != "N/A" %}
+          <div class="text-center">
+            <h2 class="text-light">{{ stats.most_common }}</h2>
+            <p class="text-secondary mb-0">Most frequently uploaded extension</p>
+          </div>
+        {% else %}
+          <p class="text-secondary text-center">No file uploads yet</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card bg-dark border-secondary">
+      <div class="card-body">
+        <h5 class="text-warning mb-3"><i class="bi bi-pie-chart-fill"></i> File Type Breakdown</h5>
+        {% if stats.file_type_counts %}
+          <div class="table-responsive">
+            <table class="table table-sm table-dark table-striped mb-0">
+              <thead>
+                <tr>
+                  <th>Extension</th>
+                  <th class="text-end">Count</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for ext, count in stats.file_type_counts[:5] %}
+                  <tr>
+                    <td><span class="badge bg-info">{{ ext }}</span></td>
+                    <td class="text-end">
+                      <span class="text-light">{{ count }}</span>
+                      <small class="text-secondary">({{ (count / stats.total * 100) | round(1) }}%)</small>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-secondary text-center">No file type data available</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card bg-dark border-secondary mb-4">
+  <div class="card-body">
+    <h5 class="text-warning mb-3"><i class="bi bi-gear"></i> Quick Actions</h5>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('history') }}" class="btn btn-outline-light">
+        <i class="bi bi-clock-history"></i> View All Records
+      </a>
+      <a href="{{ url_for('export_csv') }}" class="btn btn-outline-success">
+        <i class="bi bi-download"></i> Export CSV
+      </a>
+      <a href="{{ url_for('upload') }}" class="btn btn-outline-warning">
+        <i class="bi bi-upload"></i> Test Upload
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Scans -->
+<div class="card bg-dark border-secondary">
+  <div class="card-body">
+    <h5 class="text-warning mb-3"><i class="bi bi-clock"></i> Recent Scans</h5>
+
+    {% if recent_scans %}
+      <div class="table-responsive">
+        <table class="table table-dark table-striped">
+          <thead>
+            <tr>
+              <th>Filename</th>
+              <th>Status</th>
+              <th>Size</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for scan in recent_scans %}
+              <tr>
+                <td>
+                  <small>{{ scan.original_filename }}</small>
+                </td>
+                <td>
+                  {% if scan.status == "Safe" %}
+                    <span class="badge bg-success">✅ Safe</span>
+                  {% elif scan.status == "Warning" %}
+                    <span class="badge bg-warning text-dark">⚠️ Warning</span>
+                  {% else %}
+                    <span class="badge bg-danger">🚫 Blocked</span>
+                  {% endif %}
+                </td>
+                <td><small>{{ scan.file_size }}</small></td>
+                <td><small>{{ scan.upload_date.strftime('%m/%d %H:%M') }}</small></td>
+                <td>
+                  <form method="POST" action="{{ url_for('delete_record', record_id=scan.id) }}" class="d-inline"
+                        onsubmit="return confirm('Delete this record?')">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-secondary text-center py-3">No scans recorded yet.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

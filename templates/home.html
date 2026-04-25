@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="text-center py-5">
+  <h1 class="display-4 fw-bold text-warning">
+    <i class="bi bi-shield-check"></i> Secure File Upload Scanner
+  </h1>
+  <p class="lead text-secondary mt-3">
+    Upload your files and our system will scan them for security threats.
+  </p>
+  <div class="mt-4 d-flex justify-content-center gap-3">
+    <a href="{{ url_for('upload') }}" class="btn btn-warning btn-lg">
+      <i class="bi bi-upload"></i> Upload a File
+    </a>
+    <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">
+      <i class="bi bi-speedometer2"></i> Admin Dashboard
+    </a>
+  </div>
+</div>
+
+<div class="row mt-5 g-4">
+  <div class="col-md-4">
+    <div class="card bg-dark border-secondary h-100">
+      <div class="card-body text-center">
+        <i class="bi bi-file-earmark-check fs-1 text-success"></i>
+        <h5 class="mt-3">File Validation</h5>
+        <p class="text-secondary">Checks extensions, file size, double extensions and suspicious filenames.</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card bg-dark border-secondary h-100">
+      <div class="card-body text-center">
+        <i class="bi bi-hash fs-1 text-info"></i>
+        <h5 class="mt-3">SHA-256 Hashing</h5>
+        <p class="text-secondary">Every file gets a unique hash fingerprint stored in the database.</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card bg-dark border-secondary h-100">
+      <div class="card-body text-center">
+        <i class="bi bi-bar-chart-fill fs-1 text-warning"></i>
+        <h5 class="mt-3">Admin Dashboard</h5>
+        <p class="text-secondary">View scan history, statistics, export to CSV, and manage records.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
